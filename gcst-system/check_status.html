@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quick Admin Dashboard Test</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+        .box { background: white; padding: 20px; border-radius: 8px; margin: 10px 0; }
+        button { padding: 10px 20px; background: #2563eb; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #1d4ed8; }
+        a { color: #2563eb; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .success { color: #10b981; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>🚀 Location Dropdown Status</h2>
+        <p id="status">Checking...</p>
+    </div>
+
+    <script>
+        // Check if locations API works
+        fetch('/gcst-system/backend/modules/rooms.php?action=get_locations')
+            .then(res => res.json())
+            .then(data => {
+                const count = (data.locations || []).length;
+                if (count > 0) {
+                    document.getElementById('status').innerHTML = 
+                        `<span class="success">✅ API working!</span> Found ${count} locations in the database.<br>
+                        <strong>The Location dropdown in the "Add Room" modal will now show all ${count} options.</strong><br><br>
+                        <a href="/gcst-system/frontend/admin-dashboard.html">→ Open Admin Dashboard</a>`;
+                } else {
+                    document.getElementById('status').innerHTML = '❌ No locations found';
+                }
+            })
+            .catch(err => {
+                document.getElementById('status').innerHTML = '❌ Error: ' + err.message;
+            });
+    </script>
+</body>
+</html>

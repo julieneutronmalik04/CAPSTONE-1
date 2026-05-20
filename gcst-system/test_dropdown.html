@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Location Dropdown Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 40px; background: #f5f5f5; }
+        .test-box { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.1); max-width: 400px; margin: 0 auto; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; }
+        select { width: 100%; padding: 10px; font-size: 14px; border: 1px solid #ddd; border-radius: 4px; background: white; cursor: pointer; }
+        select:hover { border-color: #999; }
+        select:focus { outline: none; border-color: #2563eb; }
+        .status { margin-top: 20px; padding: 15px; border-radius: 4px; font-size: 14px; }
+        .success { background: #ecfdf5; border: 1px solid #10b981; color: #065f46; }
+        .error { background: #fef2f2; border: 1px solid #ef4444; color: #7f1d1d; }
+        .loading { background: #eff6ff; border: 1px solid #2563eb; color: #1e40af; }
+    </style>
+</head>
+<body>
+    <div class="test-box">
+        <h2>🔍 Location Dropdown Test</h2>
+        <label for="locationTest">Select a Location:</label>
+        <select id="locationTest">
+            <option value="">— Loading Locations —</option>
+        </select>
+        <div id="status" class="status loading">Fetching locations from database...</div>
+    </div>
+
+    <script>
+        const select = document.getElementById('locationTest');
+        const statusDiv = document.getElementById('status');
+
+        function fetchLocations() {
+            fetch('/gcst-system/backend/modules/rooms.php?action=get_locations')
+                .then(res => {
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res.json();
+                })
+                .then(data => {
+                    console.log('API Response:', data);
+                    // The API returns locations directly in the response
+                    const locations = data.locations || (data.data && data.data.locations) || [];
+                    if (locations && locations.length > 0) {
+                        select.innerHTML = '<option value="">— Select a Location —</option>';
+                        locations.forEach(loc => {
+                            const opt = document.createElement('option');
+                            opt.value = loc.location_name;
+                            opt.textContent = loc.location_name;
+                            select.appendChild(opt);
+                        });
+                        statusDiv.className = 'status success';
+                        statusDiv.innerHTML = `✅ Success! Loaded ${locations.length} locations from database.<br><strong>The dropdown is now functional!</strong>`;
+                    } else {
+                        statusDiv.className = 'status error';
+                        statusDiv.innerHTML = '❌ Error: No locations in database';
+                    }
+                })
+                .catch(err => {
+                    console.error('Error:', err);
+                    statusDiv.className = 'status error';
+                    statusDiv.innerHTML = `❌ Error: ${err.message}`;
+                });
+        }
+
+        fetchLocations();
+        
+        // Add change event listener to test
+        select.addEventListener('change', (e) => {
+            if (e.target.value) {
+                console.log('Selected location:', e.target.value);
+            }
+        });
+    </script>
+</body>
+</html>
